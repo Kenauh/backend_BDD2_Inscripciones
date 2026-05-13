@@ -76,11 +76,17 @@ const InscripcionModel = {
 
   async create(alumno_id, grupo_id, ciclo_escolar, conn = pool) {
     const [result] = await conn.query(
-      `INSERT INTO inscripciones (alumno_id, grupo_id, ciclo_escolar)
-       VALUES (?, ?, ?)`,
+      `INSERT INTO inscripciones (alumno_id, grupo_id, ciclo_escolar, estado) 
+       VALUES (?, ?, ?, 'ACTIVA')
+       ON DUPLICATE KEY UPDATE 
+          estado = 'ACTIVA', 
+          fecha_inscripcion = CURRENT_TIMESTAMP,
+          fecha_cancelacion = NULL`,
       [alumno_id, grupo_id, ciclo_escolar]
     );
-    return result.insertId;
+    
+    // Devolvemos el ID de inserción (si es nuevo) o null/0 (si solo se actualizó)
+    return result.insertId || null;
   },
 
   async cancelar(id, conn = pool) {
